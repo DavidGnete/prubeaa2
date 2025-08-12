@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CRUD Funcional Simple</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body>
+<div class="container py-4">
+    <h2 class="mb-4">CRUD Simple con Modal y Tabla</h2>
+    <button id="btnNuevo" class="btn btn-primary mb-3">Agregar Registro</button>
+
+    <table class="table table-bordered table-striped" id="tablaRegistros">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Edad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Aquí irán los registros -->
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal para agregar/editar -->
+<div class="modal fade" id="modalCRUD" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="formRegistro" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalTitulo">Nuevo Registro</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+          <input type="hidden" id="idRegistro" />
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre:</label>
+            <input type="text" class="form-control" id="nombre" required />
+          </div>
+          <div class="mb-3">
+            <label for="edad" class="form-label">Edad:</label>
+            <input type="number" class="form-control" id="edad" min="0" max="120" required />
+          </div>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-success">Guardar</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+(() => {
+  const tablaBody = document.querySelector("#tablaRegistros tbody");
+  const btnNuevo = document.getElementById("btnNuevo");
+  const modalElement = document.getElementById("modalCRUD");
+  const modal = new bootstrap.Modal(modalElement);
+  const form = document.getElementById("formRegistro");
+
+  const inputId = document.getElementById("idRegistro");
+  const inputNombre = document.getElementById("nombre");
+  const inputEdad = document.getElementById("edad");
+  const modalTitulo = document.getElementById("modalTitulo");
+
+  // Array para almacenar los registros
+  let registros = [];
+  let idAutoIncrement = 1;
+
+  // Función para renderizar la tabla
+  function renderizarTabla() {
+    tablaBody.innerHTML = "";
+    registros.forEach(registro => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${registro.id}</td>
+        <td>${registro.nombre}</td>
+        <td>${registro.edad}</td>
+        <td>
+          <button class="btn btn-sm btn-warning btn-editar" data-id="${registro.id}">Editar</button>
+          <button class="btn btn-sm btn-danger btn-eliminar" data-id="${registro.id}">Eliminar</button>
+        </td>
+      `;
+      tablaBody.appendChild(tr);
+    });
+
+    // Asignar eventos a botones de editar y eliminar
+    document.querySelectorAll(".btn-editar").forEach(btn => {
+      btn.onclick = () => {
+        const id = parseInt(btn.dataset.id);
+        editarRegistro(id);
+      };
+    });
+
+    document.querySelectorAll(".btn-eliminar").forEach(btn => {
+      btn.onclick = () => {
+        const id = parseInt(btn.dataset.id);
+        eliminarRegistro(id);
+      };
+    });
+  }
+
+  // Función para abrir modal para nuevo registro
+  btnNuevo.onclick = () => {
+    inputId.value = "";
+    inputNombre.value = "";
+    inputEdad.value = "";
+    modalTitulo.textContent = "Nuevo Registro";
+    modal.show();
+  };
+
+  // Función para guardar registro (crear o actualizar)
+  form.onsubmit = (e) => {
+    e.preventDefault();
+
+    const id = inputId.value;
+    const nombre = inputNombre.value.trim();
+    const edad = parseInt(inputEdad.value);
+
+    if (id) {
+      // Actualizar
+      const idx = registros.findIndex(r => r.id == id);
+      if (idx !== -1) {
+        registros[idx].nombre = nombre;
+        registros[idx].edad = edad;
+      }
+    } else {
+      // Crear nuevo
+      registros.push({ id: idAutoIncrement++, nombre, edad });
+    }
+    modal.hide();
+    renderizarTabla();
+  };
+
+  // Función para editar registro
+  function editarRegistro(id) {
+    const registro = registros.find(r => r.id === id);
+    if (!registro) return;
+
+    inputId.value = registro.id;
+    inputNombre.value = registro.nombre;
+    inputEdad.value = registro.edad;
+    modalTitulo.textContent = "Editar Registro";
+    modal.show();
+  }
+
+  // Función para eliminar registro
+  function eliminarRegistro(id) {
+    if (confirm("¿Seguro que quieres eliminar este registro?")) {
+      registros = registros.filter(r => r.id !== id);
+      renderizarTabla();
+    }
+  }
+
+  // Renderizar tabla inicialmente (vacía)
+  renderizarTabla();
+
+})();
+</script>
+</body>
+</html>
